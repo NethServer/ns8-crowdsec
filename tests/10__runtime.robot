@@ -16,34 +16,39 @@ Take screenshots
     Wait For Elements State    iframe >>> h2 >> text="Settings"    visible    timeout=10s
     Sleep    5s
     Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/2._Settings.png
-    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=detections
-    Wait For Elements State    iframe >>> h2 >> text="Detections"    visible    timeout=10s
+    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=activity
+    Wait For Elements State    iframe >>> h2 >> text="Activity"    visible    timeout=10s
     Sleep    5s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/3._Detections.png
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/3._Activity.png
     Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=collections
     Wait For Elements State    iframe >>> h2 >> text="Collections"    visible    timeout=10s
     Sleep    5s
     Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/4._Collections.png
-    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=blocklists
-    Wait For Elements State    iframe >>> h2 >> text="Blocklists"    visible    timeout=10s
+    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=threat-shield
+    Wait For Elements State    iframe >>> h2 >> text="Threat Shield IP"    visible    timeout=10s
+    Wait For Elements State    iframe >>> h4 >> text="Blocklist feeds"    visible    timeout=10s
     Sleep    5s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/5._Blocklists_Local.png
-    Click    iframe >>> role=tab[name="Community blocklist"]
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/5._Threat_Shield_Blocklist_feeds.png
+    Click    iframe >>> role=tab[name="Allowlist feeds"]
+    Wait For Elements State    iframe >>> h4 >> text="Allowlist feeds"    visible    timeout=10s
+    Sleep    3s
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/6._Threat_Shield_Allowlist_feeds.png
+    Click    iframe >>> role=tab[name="Local blocklist"]
+    Wait For Elements State    iframe >>> text="Local blocklist entries"    visible    timeout=10s
+    Sleep    3s
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/7._Threat_Shield_Local_blocklist.png
+    Click    iframe >>> role=tab[name="Local allowlist"]
+    Wait For Elements State    iframe >>> text="Local allowlist entries"    visible    timeout=10s
+    Sleep    3s
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/8._Threat_Shield_Local_allowlist.png
+    Click    iframe >>> role=tab[name="CrowdSec community blocklist"]
     Wait For Elements State    iframe >>> h4 >> text="Configuration"    visible    timeout=10s
     Sleep    3s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/6._Blocklists_Community.png
-    Click    iframe >>> role=tab[name="Allowlist"]
-    Wait For Elements State    iframe >>> text="Allowlist entries"    visible    timeout=10s
-    Sleep    3s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/7._Blocklists_Allowlist.png
-    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=threat-shield
-    Wait For Elements State    iframe >>> h2 >> text="Threat Shield"    visible    timeout=10s
-    Sleep    5s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/8._Threat_Shield.png
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/9._Threat_Shield_Community_blocklist.png
     Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${module_id}?page=about
     Wait For Elements State    iframe >>> h2 >> text="About"    visible    timeout=10s
     Sleep    5s
-    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/9._About.png
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/10._About.png
     Close Browser
 
 Check if bouncer is installed correctly
