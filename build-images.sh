@@ -8,7 +8,7 @@
 # Terminate on error
 set -e
 
-crowdsec_image="docker.io/crowdsecurity/crowdsec:v1.8.2-debian"
+crowdsec_image="docker.io/crowdsecurity/crowdsec:v1.8.3-debian"
 metadata_file="ui/public/metadata.json"
 metadata_backup=$(mktemp)
 cp "${metadata_file}" "${metadata_backup}"
