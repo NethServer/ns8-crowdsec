@@ -35,7 +35,7 @@
         "whitelists_pattern": "fehlerhafte CIDR, IP oder FQDN: {value}",
         "title": "Einstellungen",
         "processing": "Verarbeitung läuft...",
-        "whitelist_placeholder": "ein Eintrag pro Zeile",
+        "whitelist_placeholder": "z.B. 192.168.1.10\n192.168.1.0/24\ntrusted.example.com",
         "group_threshold_label": "Benachrichtigungsschwelle",
         "group_threshold_placeholder": "Zwischen 1 und 10000",
         "group_threshold_tooltips": "E-Mails werden nach 24 Stunden gesendet oder wenn die Anzahl der neuen Alarme diesen Schwellwert überschreitet.",
@@ -58,13 +58,13 @@
     "unban": {
         "title": "blockierte IP",
         "unban_tooltip": "IP-Adressen mit mehrere fehlgeschlagen Anmeldeversuche werden hier aufgelistet. Bei Bedarf können diese wieder freigeschalten werden",
-        "confirm_unban_ip_message": "IP-Adresse freigeben?",
+        "confirm_unban_ip_message": "Die IP-Adresse {ip} wird entsperrt. Sie kann erneut gesperrt werden, falls CrowdSec neue verdächtige Aktivitäten erkennt.",
         "unban_ip": "IP freigeben",
         "delete_bans": "alle freigeben",
         "release_all_ip": "alle IP-Adressen freigeben",
         "delete_all": "alle Blockaden aufheben",
         "delete": "Blockade aufheben",
-        "confirm_delete_all_bans_message": "Alle IP-Adressen freigeben?"
+        "confirm_delete_all_bans_message": "Alle IP-Adressen, die aufgrund von CrowdSec-Erkennungen gesperrt wurden, werden wieder freigegeben. Dauerhafte Sperren sowie Blocklisten von „Threat Shield“ bleiben bestehen. Die Adressen können erneut gesperrt werden, falls CrowdSec neue verdächtige Aktivitäten feststellt."
     },
     "about": {
         "title": "Über"
