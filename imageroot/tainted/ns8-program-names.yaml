@@ -1,0 +1,8 @@
+name: nethserver/ns8-program-names
+description: "Map NS8 container names to the names the hub parsers expect"
+# The program is the container name: the hub parsers look for vaultwarden and immich
+# No onsuccess: the line must go on to the hub parsers of this same stage
+filter: "evt.Parsed.program in ['vaultwarden-app', 'immich-app']"
+statics:
+  - parsed: program
+    expression: "evt.Parsed.program == 'vaultwarden-app' ? 'vaultwarden' : 'immich'"
