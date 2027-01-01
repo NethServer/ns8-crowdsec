@@ -61,3 +61,21 @@ Toggle the nethesis/webtop collection
     ${count}=    Execute Command    runagent -m ${module_id} ls crowdsec_config/scenarios crowdsec_config/parsers/s01-parse | grep -c webtop
     Should Be Equal As Integers    ${count}    2
     [Teardown]    Enable WebTop Collection
+
+The Vaultwarden and Immich hub collections match the NS8 container names
+    Sleep    15s
+    ${out}    ${rc}=    Run Module Action    toggle-collection    {"name": "Dominic-Wagner/vaultwarden", "action": "install"}
+    Should Be Equal As Integers    ${rc}    0
+    Sleep    15s
+    ${out}    ${rc}=    Run Module Action    toggle-collection    {"name": "gauth-fr/immich", "action": "install"}
+    Should Be Equal As Integers    ${rc}    0
+    # real lines, only the client IP is changed
+    ${output}=    Explain Log Line    ${SYSLOG_PREFIX} vaultwarden-app[123]: [2027-01-01 13:01:34.311][vaultwarden::api::identity][ERROR] Username or password is incorrect. Try again. IP: 203.0.113.22. Username: crowdsec-test@example.com.
+    Should Contain    ${output}    🟢 Dominic-Wagner/vaultwarden-logs
+    Should Contain    ${output}    evt.Meta.source_ip : 203.0.113.22
+    Should Contain    ${output}    🟢 Dominic-Wagner/vaultwarden-bf
+    ${output}=    Explain Log Line    ${SYSLOG_PREFIX} immich-app[123]: [Nest] 20${SPACE * 2}- 01/01/2027, 1:01:34 PM${SPACE * 4}WARN [Api:AuthService~v0tof8v4] Failed login attempt for user crowdsec-test@example.com from ip address 203.0.113.23
+    Should Contain    ${output}    🟢 gauth-fr/immich-logs
+    Should Contain    ${output}    evt.Meta.source_ip : 203.0.113.23
+    Should Contain    ${output}    🟢 gauth-fr/immich-bf
+    [Teardown]    Run Keywords    Remove Hub Collection    Dominic-Wagner/vaultwarden    AND    Remove Hub Collection    gauth-fr/immich

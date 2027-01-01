@@ -212,6 +212,9 @@ if whitelists:
 os.makedirs("crowdsec_config/hub/parsers/s01-parse/crowdsecurity", exist_ok=True)
 shutil.copyfile("../tainted/nextcloud-logs.yaml", "crowdsec_config/hub/parsers/s01-parse/crowdsecurity/nextcloud-logs.yaml")
 shutil.copyfile("../tainted/mattermost-whitelist.yaml", "crowdsec_config/parsers/s02-enrich/mattermost-whitelist.yaml")
+# parsers run in file name order: 00- renames the program before the hub parsers of the same stage
+os.makedirs("crowdsec_config/parsers/s01-parse", exist_ok=True)
+shutil.copyfile("../tainted/ns8-program-names.yaml", "crowdsec_config/parsers/s01-parse/00-ns8-program-names.yaml")
 
 # WebTop parser/scenario are exposed as a fake collection (nethesis/webtop)
 # toggleable via toggle-collection.
