@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+"""Send a mail when GROUP_THRESHOLD alerts are found in the last
+THRESHOLD_WINDOW minutes. Alerts already reported are not counted again."""
+
+import collections
+import email.message
+import email.utils
+import json
+import os
+import smtplib
+import ssl
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.join(os.environ["AGENT_INSTALL_DIR"], "bin"))
+
+import agent
+import mail_settings
+
+STATE_FILE = "threshold_mail.json"
+
+window = mail_settings.threshold_window()
+threshold = int(os.getenv("GROUP_THRESHOLD", "100"))
+receivers = mail_settings.receivers()
+smtp = agent.get_smarthost_settings(agent.redis_connect(use_replica=True))
+if not (window and receivers and smtp["enabled"]):
+    sys.exit(0)
+
+try:
+    with open(STATE_FILE) as f:
+        last_id = json.load(f)["last_id"]
+except (FileNotFoundError, ValueError, KeyError):
+    last_id = 0
+
+output = subprocess.run(
+    ["podman", "exec", os.environ["MODULE_ID"], "cscli", "alerts", "list",
+     "--since", f"{window}m", "--limit", "0", "--output", "json"],
+    check=True, text=True, stdout=subprocess.PIPE,
+).stdout
+recent = json.loads(output) or []
+if recent and max(a["id"] for a in recent) < last_id:
+    last_id = 0  # the database was replaced
+
+# same alerts as the filter in profiles.yaml.local
+alerts = [
+    a for a in recent
+    if a["id"] > last_id and a.get("remediation") and a["source"].get("scope") == "Ip"
+]
+if len(alerts) < threshold:
+    sys.exit(0)
+
+
+def top(values):
+    return "\n".join(f"  {count:>5}  {value}" for value, count in collections.Counter(values).most_common(10))
+
+
+module_id = os.environ["MODULE_ID"]
+fqdn = agent.get_hostname()
+message = email.message.EmailMessage()
+message["Subject"] = f"{len(alerts)} alerts on {module_id} at {fqdn}"
+message["From"] = email.utils.formataddr(("CrowdSec Notifications", mail_settings.get_sender_email()))
+message["To"] = ", ".join(receivers)
+message["Date"] = email.utils.localtime()
+message["Message-ID"] = email.utils.make_msgid(domain=fqdn)
+message.set_content(f"""\
+CrowdSec raised {len(alerts)} alerts in the last {window} minutes.
+The notification threshold is {threshold}.
+
+Top source IP addresses:
+{top(a["source"].get("value", "") for a in alerts)}
+
+Top scenarios:
+{top(a["scenario"] for a in alerts)}
+
+This message was generated automatically by {module_id} at {fqdn}.
+""")
+
+context = ssl.create_default_context()
+if not smtp["tls_verify"]:
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+options = {"local_hostname": os.getenv("HELO_HOST") or fqdn, "timeout": 20}
+if smtp["encrypt_smtp"] in ("none", "starttls"):
+    client = smtplib.SMTP(smtp["host"], smtp["port"], **options)
+else:
+    client = smtplib.SMTP_SSL(smtp["host"], smtp["port"], context=context, **options)
+with client:
+    if smtp["encrypt_smtp"] == "starttls":
+        client.starttls(context=context)
+    if smtp["username"]:
+        client.login(smtp["username"], smtp["password"])
+    client.send_message(message)
+
+# saved only after a successful send, so a failed mail is tried again
+with open(STATE_FILE, "w") as f:
+    json.dump({"last_id": max(a["id"] for a in alerts)}, f)
+print(f"Threshold mail sent for {len(alerts)} alerts", file=sys.stderr)

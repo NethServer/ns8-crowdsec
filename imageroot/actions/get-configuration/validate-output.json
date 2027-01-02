@@ -23,6 +23,8 @@
             "enable_online_api": true,
             "enroll_instance": "cl7ze8xdn00030vl70tyutuxjj",
             "group_threshold": 100,
+            "daily_report": true,
+            "threshold_window": 0,
             "dynamic_bantime_duration": "4",
             "pull_community_blocklist": true
         }
@@ -40,6 +42,18 @@
         "group_threshold"
     ],
     "properties": {
+        "threshold_window": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440,
+            "title": "threshold_window",
+            "description": "Minutes within which group_threshold must be reached to send an email, 0 for no limit"
+        },
+        "daily_report": {
+            "type": "boolean",
+            "title": "daily_report",
+            "description": "Send the pending alerts by email every 24 hours, even below group_threshold"
+        },
         "group_threshold": {
             "type": "integer",
             "minimum": 1,

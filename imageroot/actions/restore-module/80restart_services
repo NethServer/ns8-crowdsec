@@ -19,3 +19,6 @@ systemctl restart "${MODULE_ID}-firewall-bouncer.service"
 
 # The restored custom lists may need the import timer.
 sync-threat-shield-timer
+
+# The restored settings may need the alert threshold check.
+sync-threshold-mail-timer

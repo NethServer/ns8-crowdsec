@@ -140,6 +140,29 @@
               "
             >
             </cv-text-area>
+            <NsToggle
+              :label="$t('settings.daily_report')"
+              class="maxwidth"
+              value="daily_report"
+              :form-item="true"
+              v-model="daily_report"
+              :disabled="
+                loading.getConfiguration ||
+                loading.configureModule ||
+                !mail_configured
+              "
+              ref="daily_report"
+            >
+              <template slot="tooltip">
+                <span>{{ $t("settings.daily_report_tips") }}</span>
+              </template>
+              <template slot="text-left">{{
+                $t("settings.disabled")
+              }}</template>
+              <template slot="text-right">{{
+                $t("settings.enabled")
+              }}</template>
+            </NsToggle>
             <NsTextInput
               :label="$t('settings.group_threshold_label')"
               :placeholder="
@@ -167,6 +190,36 @@
               <template slot="tooltip">
                 <div>
                   {{ $t("settings.group_threshold_tooltips") }}
+                </div>
+              </template>
+            </NsTextInput>
+            <NsTextInput
+              :label="$t('settings.threshold_window_label')"
+              :placeholder="
+                $t('settings.threshold_window_placeholder', {
+                  min: windowMin,
+                  max: windowMax,
+                })
+              "
+              v-model="threshold_window"
+              class="mg-bottom maxwidth"
+              type="number"
+              :min="windowMin"
+              :max="windowMax"
+              step="1"
+              :invalid-message="thresholdWindowInvalidMessage"
+              :disabled="
+                loading.getConfiguration ||
+                loading.configureModule ||
+                !mail_configured
+              "
+              ref="threshold_window"
+              tooltipAlignment="center"
+              tooltipDirection="right"
+            >
+              <template slot="tooltip">
+                <div>
+                  {{ $t("settings.threshold_window_tooltips") }}
                 </div>
               </template>
             </NsTextInput>
@@ -255,9 +308,13 @@ export default {
       receiver_emails: [],
       bantime: "1m",
       dyn_bantime: true,
+      daily_report: true,
       group_threshold: "100",
       thresholdMin: 1,
       thresholdMax: 10000,
+      threshold_window: "0",
+      windowMin: 0,
+      windowMax: 1440,
       config: {},
       loading: {
         getConfiguration: false,
@@ -272,6 +329,7 @@ export default {
         bantime: "",
         dyn_bantime: "",
         group_threshold: "",
+        threshold_window: "",
       },
     };
   },
@@ -299,6 +357,13 @@ export default {
         ? ""
         : this.$t("settings.invalid_group_threshold");
     },
+    thresholdWindowInvalidMessage() {
+      const value = String(this.threshold_window).trim();
+      if (!value) return "";
+      return /^[0-9]+$/.test(value) && Number(value) <= this.windowMax
+        ? ""
+        : this.$t("settings.invalid_threshold_window");
+    },
     isFormValid() {
       const durationMessage =
         this.dyn_bantime === "dynamic"
@@ -314,7 +379,9 @@ export default {
         !!duration &&
         !durationMessage &&
         !!threshold &&
-        !this.groupThresholdInvalidMessage
+        !this.groupThresholdInvalidMessage &&
+        !!String(this.threshold_window).trim() &&
+        !this.thresholdWindowInvalidMessage
       );
     },
   },
@@ -388,7 +455,9 @@ export default {
       this.focusElement("ban_local_network");
       this.ban_local_network = config.ban_local_network;
       this.mail_configured = config.mail_configured;
+      this.daily_report = config.daily_report;
       this.group_threshold = String(config.group_threshold);
+      this.threshold_window = String(config.threshold_window);
       this.dynamicBantimeDuration = String(config.dynamic_bantime_duration);
     },
     configureModuleValidationFailed(validationErrors) {
@@ -439,7 +508,9 @@ export default {
             bantime: String(this.bantime),
             dyn_bantime: this.dyn_bantime === "dynamic",
             ban_local_network: this.ban_local_network,
+            daily_report: this.daily_report,
             group_threshold: parseInt(this.group_threshold),
+            threshold_window: parseInt(this.threshold_window),
             dynamic_bantime_duration:
               this.dyn_bantime === "dynamic"
                 ? this.dynamicBantimeDuration

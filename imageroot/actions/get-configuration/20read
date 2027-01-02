@@ -27,6 +27,8 @@ config["ban_local_network"] = os.getenv("BAN_LOCAL_NETWORK", "False") == "True"
 config["enroll_instance"] = os.getenv("ENROLL_INSTANCE", "")
 config["mail_configured"] = True if smtp["host"] else False
 config["group_threshold"] = int(os.getenv("GROUP_THRESHOLD", 100))
+config["daily_report"] = os.getenv("DAILY_REPORT", "True") == "True"
+config["threshold_window"] = int(os.getenv("THRESHOLD_WINDOW", 0))
 config['dynamic_bantime_duration'] = os.getenv("DYNAMIC_BANTIME_DURATION", "4")
 config['pull_community_blocklist'] = os.getenv("PULL_COMMUNITY_BLOCKLIST", "True") == "True"
 

@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+"""Enable the alert threshold check only when the threshold has a time limit
+and somebody receives the mail."""
+
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.join(os.environ["AGENT_INSTALL_DIR"], "bin"))
+
+import mail_settings
+
+timer = f"{os.environ['MODULE_ID']}-threshold-mail.timer"
+action = "enable" if mail_settings.threshold_window() and mail_settings.receivers() else "disable"
+subprocess.run(["systemctl", action, "--now", timer], check=True)

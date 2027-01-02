@@ -12,6 +12,11 @@ set -e
 # We must stop and clean up what we installed in the "create-module" action
 #
 
+# remove the alert threshold check
+systemctl disable --now "${MODULE_ID}-threshold-mail.timer" || :
+rm -vf /etc/systemd/system/${MODULE_ID}-threshold-mail.service
+rm -vf /etc/systemd/system/${MODULE_ID}-threshold-mail.timer
+
 # remove the blocklist import timer
 systemctl disable --now "${MODULE_ID}-threat-shield.timer" || :
 # stop a running import, which would create the count-only table again
