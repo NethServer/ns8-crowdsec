@@ -140,6 +140,29 @@
               "
             >
             </cv-text-area>
+            <NsToggle
+              :label="$t('settings.daily_report')"
+              class="maxwidth"
+              value="daily_report"
+              :form-item="true"
+              v-model="daily_report"
+              :disabled="
+                loading.getConfiguration ||
+                loading.configureModule ||
+                !mail_configured
+              "
+              ref="daily_report"
+            >
+              <template slot="tooltip">
+                <span>{{ $t("settings.daily_report_tips") }}</span>
+              </template>
+              <template slot="text-left">{{
+                $t("settings.disabled")
+              }}</template>
+              <template slot="text-right">{{
+                $t("settings.enabled")
+              }}</template>
+            </NsToggle>
             <NsTextInput
               :label="$t('settings.group_threshold_label')"
               :placeholder="
@@ -255,6 +278,7 @@ export default {
       receiver_emails: [],
       bantime: "1m",
       dyn_bantime: true,
+      daily_report: true,
       group_threshold: "100",
       thresholdMin: 1,
       thresholdMax: 10000,
@@ -388,6 +412,7 @@ export default {
       this.focusElement("ban_local_network");
       this.ban_local_network = config.ban_local_network;
       this.mail_configured = config.mail_configured;
+      this.daily_report = config.daily_report;
       this.group_threshold = String(config.group_threshold);
       this.dynamicBantimeDuration = String(config.dynamic_bantime_duration);
     },
@@ -439,6 +464,7 @@ export default {
             bantime: String(this.bantime),
             dyn_bantime: this.dyn_bantime === "dynamic",
             ban_local_network: this.ban_local_network,
+            daily_report: this.daily_report,
             group_threshold: parseInt(this.group_threshold),
             dynamic_bantime_duration:
               this.dyn_bantime === "dynamic"

@@ -37,6 +37,14 @@ A dynamic ban time renders a duration expression
     Should Contain    ${output}    duration: 7m
     Should Contain    ${output}    duration_expr: Sprintf('%dm', (GetDecisionsCount(Alert.GetValue()) + 1) * 7)
 
+The daily report setting is saved
+    Configure Module With    .daily_report=false
+    ${value}=    Execute Command    runagent -m ${module_id} printenv DAILY_REPORT
+    Should Be Equal    ${value}    False
+    Configure Module With    .daily_report=true
+    ${value}=    Execute Command    runagent -m ${module_id} printenv DAILY_REPORT
+    Should Be Equal    ${value}    True
+
 No notification is rendered without smarthost or subscription
     ${output}    ${rc}=    Read Config File    profiles.yaml.local
     Should Be Equal As Integers    ${rc}    0
@@ -68,7 +76,7 @@ Disabling the online API turns the Central API off
 
 Invalid configuration values are rejected
     Execute Command    api-cli run get-configuration --agent module/${module_id} > /tmp/crowdsec-config.json
-    FOR    ${filter}    IN    .group_threshold\=0    .receiver_emails=["not-an-email"]    .whitelists=["not a host"]
+    FOR    ${filter}    IN    .group_threshold\=0    .daily_report\="no"    .receiver_emails=["not-an-email"]    .whitelists=["not a host"]
         ${rc}=    Execute Command    jq -c '${filter}' /tmp/crowdsec-config.json | api-cli run configure-module --agent module/${module_id} --data -    return_rc=True    return_stdout=False
         Should Not Be Equal As Integers    ${rc}    0    ${filter} was accepted
     END

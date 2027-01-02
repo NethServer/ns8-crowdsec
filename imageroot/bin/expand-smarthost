@@ -66,6 +66,7 @@ if receiver_emails and smtp['enabled']:
         "leader_hostname": get_leader_hostname(rdb),
         "module_id": os.environ['MODULE_ID'],
         "group_threshold": os.getenv("GROUP_THRESHOLD", 100),
+        "daily_report": os.getenv("DAILY_REPORT", "True") == "True",
     }
     template = jenv.get_template('email.yaml')
     output = template.render(properties)

@@ -16,6 +16,7 @@
             "enroll_instance": "cl7ze8xdn00030vl70tyutuxjj",
             "enable_online_api": true,
             "group_threshold": 100,
+            "daily_report": true,
             "dynamic_bantime_duration": "4",
             "pull_community_blocklist": true
         }
@@ -33,6 +34,11 @@
         "dynamic_bantime_duration"
     ],
     "properties": {
+        "daily_report": {
+            "type": "boolean",
+            "title": "daily_report",
+            "description": "Send the pending alerts by email every 24 hours, even below group_threshold"
+        },
         "group_threshold": {
             "type": "integer",
             "minimum": 1,

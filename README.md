@@ -50,6 +50,8 @@ You can also modify settings with the configure-module action
     {
         "helo_host": "foo.domain.com",
         "receiver_emails": ["user@domain.com","user@domain.org"],
+        "group_threshold": 100,
+        "daily_report": true,
         "bantime": "1",
         "dyn_bantime": true,
         "whitelists":["10.10.10.0/8","1.2.3.4","foo.com","foo.foo.org","12123564.org"],
@@ -61,6 +63,8 @@ You can also modify settings with the configure-module action
 - `bantime`: set the ban time in minutes
 - `dyn_bantime`: enable a dynamic ban_time ((number of ban +1) *4) (same unit as ban_time)
 - `receiver_emails`: all emails account you want to notice when decisions or alert come
+- `group_threshold`: send an email as soon as this number of new alerts is reached (default is 100)
+- `daily_report`: also send the new alerts every 24 hours, even below `group_threshold` (true/false default is true). When false, alerts are counted until `group_threshold` is reached, however long it takes
 - `helo_host`: set a fully qualified domain name to use the relevant helo with postfix.(could be empty `""`)
 - `whitelists`: whitelist domain, ip or network to crowdsec, no ban will occurs for that list
 - `enable_online_api`: enable/disable to  push signals and receive bad IPs from crowdsec hub (true/false default is true)
