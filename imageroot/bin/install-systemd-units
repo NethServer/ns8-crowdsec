@@ -23,5 +23,11 @@ envsubst <"${AGENT_INSTALL_DIR}/crowdsec-threat-shield.service" >"/etc/systemd/s
 # create the Threat Shield import timer
 envsubst <"${AGENT_INSTALL_DIR}/crowdsec-threat-shield.timer" >"/etc/systemd/system/${MODULE_ID}-threat-shield.timer"
 
+# create the alert threshold check service
+envsubst <"${AGENT_INSTALL_DIR}/crowdsec-threshold-mail.service" >"/etc/systemd/system/${MODULE_ID}-threshold-mail.service"
+
+# create the alert threshold check timer
+envsubst <"${AGENT_INSTALL_DIR}/crowdsec-threshold-mail.timer" >"/etc/systemd/system/${MODULE_ID}-threshold-mail.timer"
+
 # reload and start service
 systemctl daemon-reload

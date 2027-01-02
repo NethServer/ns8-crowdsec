@@ -36,6 +36,8 @@ Unlike the typical NS8 pattern of doing all config work inside action steps, mos
 ### Notifications
 Email notifications go through `imageroot/bin/expand-smarthost`, which reads cluster smarthost settings via `agent.get_smarthost_settings()` and only renders `crowdsec_config/notifications/email.yaml` when both an SMTP smarthost is configured and `receiver_emails` is non-empty. The `smarthost-changed` event handler (`imageroot/events/smarthost-changed/10handler`) just restarts the service so `ExecStartPre` re-expands this file with the latest smarthost config.
 
+The CrowdSec email plugin sends on `group_wait` or `group_threshold` and never drops old alerts, so `DAILY_REPORT=False` only leaves `group_wait` out. With `THRESHOLD_WINDOW` (minutes, 0 = off) `bin/send-threshold-mail` watches the threshold instead, on `<module>-threshold-mail.timer` (enabled by `bin/sync-threshold-mail-timer`), and the plugin is left with the daily report only. It counts the alerts that match the filter in `profiles.yaml.local` (keep them aligned) and stores the last reported alert id in `threshold_mail.json` (not backed up).
+
 ### Backup scope
 `imageroot/etc/state-include.conf` only backs up `volumes/data` (the CrowdSec data volume, alerts/decisions DB), `state/secrets/bouncer_keys_firewall.secret` and `state/threat_shield_lists.json` (restic skips it when missing). All other config under `state/crowdsec_config/` is regenerated from templates/env vars on every start — do not add it to the backup list.
 

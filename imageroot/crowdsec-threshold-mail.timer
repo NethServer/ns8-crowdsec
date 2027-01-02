@@ -1,0 +1,9 @@
+[Unit]
+Description=Timer of the alert threshold check
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=1min
+
+[Install]
+WantedBy=timers.target

@@ -8,3 +8,6 @@
 # If the control reaches this step, the service can be enabled and started
 
 systemctl restart "${MODULE_ID}.service"
+
+# check the alert threshold only if it has a time limit
+sync-threshold-mail-timer

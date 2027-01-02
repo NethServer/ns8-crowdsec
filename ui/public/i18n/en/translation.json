@@ -82,6 +82,10 @@
         "daily_report_tips": "Send an email with the new alerts every 24 hours. When disabled, an email is sent only when the notification threshold is reached.",
         "group_threshold_tooltips": "An email is sent as soon as the number of new alerts reaches this threshold",
         "group_threshold_label": "Notification threshold",
+        "threshold_window_label": "Threshold time limit (minutes)",
+        "threshold_window_placeholder": "Between {min} and {max}",
+        "threshold_window_tooltips": "An email is sent only if the notification threshold is reached within this time. Enter 0 for no time limit.",
+        "invalid_threshold_window": "Enter an integer between 0 and 1440",
         "group_threshold_placeholder": "Between {min} and {max}",
         "pull_community_blocklist": "Community blocklist",
         "pull_community_blocklist_tips": "When enabled, CrowdSec can block IP addresses received from the community blocklist"

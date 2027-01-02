@@ -45,6 +45,16 @@ The daily report setting is saved
     ${value}=    Execute Command    runagent -m ${module_id} printenv DAILY_REPORT
     Should Be Equal    ${value}    True
 
+A time limit on the threshold enables the alert threshold check
+    Configure Module With    .receiver_emails=["user@example.com"] | .threshold_window=60
+    ${output}=    Execute Command    systemctl is-active ${module_id}-threshold-mail.timer
+    Should Be Equal    ${output}    active
+    ${rc}=    Execute Command    runagent -m ${module_id} send-threshold-mail    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0
+    Configure Module With    .receiver_emails=[""] | .threshold_window=0
+    ${output}=    Execute Command    systemctl is-active ${module_id}-threshold-mail.timer
+    Should Be Equal    ${output}    inactive
+
 No notification is rendered without smarthost or subscription
     ${output}    ${rc}=    Read Config File    profiles.yaml.local
     Should Be Equal As Integers    ${rc}    0
@@ -76,7 +86,7 @@ Disabling the online API turns the Central API off
 
 Invalid configuration values are rejected
     Execute Command    api-cli run get-configuration --agent module/${module_id} > /tmp/crowdsec-config.json
-    FOR    ${filter}    IN    .group_threshold\=0    .daily_report\="no"    .receiver_emails=["not-an-email"]    .whitelists=["not a host"]
+    FOR    ${filter}    IN    .group_threshold\=0    .daily_report\="no"    .threshold_window\=1441    .receiver_emails=["not-an-email"]    .whitelists=["not a host"]
         ${rc}=    Execute Command    jq -c '${filter}' /tmp/crowdsec-config.json | api-cli run configure-module --agent module/${module_id} --data -    return_rc=True    return_stdout=False
         Should Not Be Equal As Integers    ${rc}    0    ${filter} was accepted
     END

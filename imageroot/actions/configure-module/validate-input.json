@@ -17,6 +17,7 @@
             "enable_online_api": true,
             "group_threshold": 100,
             "daily_report": true,
+            "threshold_window": 0,
             "dynamic_bantime_duration": "4",
             "pull_community_blocklist": true
         }
@@ -34,6 +35,13 @@
         "dynamic_bantime_duration"
     ],
     "properties": {
+        "threshold_window": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440,
+            "title": "threshold_window",
+            "description": "Minutes within which group_threshold must be reached to send an email, 0 for no limit"
+        },
         "daily_report": {
             "type": "boolean",
             "title": "daily_report",

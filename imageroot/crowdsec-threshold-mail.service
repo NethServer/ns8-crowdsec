@@ -1,0 +1,8 @@
+[Unit]
+Description=Send a mail when the alert threshold is reached within the time limit
+After=${MODULE_ID}.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/runagent -m ${MODULE_ID} send-threshold-mail
+SyslogIdentifier=%N
